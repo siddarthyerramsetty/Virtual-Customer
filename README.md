@@ -1,5 +1,5 @@
 ---
-title: React
+title: Virtual Customer
 emoji: 🐠
 colorFrom: indigo
 colorTo: red
