@@ -323,7 +323,7 @@ const FintechTrainingApp = () => {
       return;
     }
 
-    const wsUrl = `wss://omprakash8639-stt-llm-tts.hf.space/ws/${sessionId}`;
+    const wsUrl = `wss://bfce-2409-408c-1ec9-75e9-e121-c068-bf1b-c95b.ngrok-free.app/ws/${sessionId}`;
     console.log("Connecting to WebSocket:", wsUrl);
     websocketRef.current = new WebSocket(wsUrl);
 
@@ -385,7 +385,7 @@ const FintechTrainingApp = () => {
 const handleStartSession = async () => {
   try {
 
-    const baseUrl = "https://omprakash8639-stt-llm-tts.hf.space";
+    const baseUrl = "https://bfce-2409-408c-1ec9-75e9-e121-c068-bf1b-c95b.ngrok-free.app";
 
     const payload = {
       persona: selectedPersona || "young-professional",
@@ -602,7 +602,7 @@ const handleStartSession = async () => {
   // Generate audio response using ElevenLabs
   const generateAudioResponse = async (text) => {
     try {
-      const baseUrl = "https://omprakash8639-stt-llm-tts.hf.space";
+      const baseUrl = "https://bfce-2409-408c-1ec9-75e9-e121-c068-bf1b-c95b.ngrok-free.app";
 
       const response = await fetch(`${baseUrl}/generate-audio`, {
         method: "POST",
@@ -665,7 +665,6 @@ const handleStartSession = async () => {
             <p style={styles.subtitle}>Choose your challenge</p>
           </div>
         </div>
-
         {personas.map((persona) => {
           const IconComponent = persona.icon;
           const isSelected = selectedPersona === persona.id;
@@ -717,7 +716,6 @@ const handleStartSession = async () => {
           );
         })}
       </div>
-
       {/* Product Selection Card */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
@@ -734,7 +732,6 @@ const handleStartSession = async () => {
             <p style={styles.subtitle}>Select what to pitch</p>
           </div>
         </div>
-
         {products.map((product) => {
           const IconComponent = product.icon;
           const isSelected = selectedProduct === product.id;
@@ -819,7 +816,6 @@ const handleStartSession = async () => {
           );
         })}
       </div>
-
       {/* Difficulty Level */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
@@ -836,7 +832,6 @@ const handleStartSession = async () => {
             <p style={styles.subtitle}>Adjust difficulty</p>
           </div>
         </div>
-
         <div style={styles.difficultyGrid}>
           {difficultyLevels.map((level) => (
             <button
@@ -866,7 +861,6 @@ const handleStartSession = async () => {
           ))}
         </div>
       </div>
-
       {/* Voice Settings */}
       <div style={styles.card}>
         <div style={styles.voiceToggle}>
@@ -905,7 +899,6 @@ const handleStartSession = async () => {
             ></div>
           </div>
         </div>
-
         {isVoiceEnabled && (
           <div>
             <h3
@@ -940,7 +933,6 @@ const handleStartSession = async () => {
                 </button>
               ))}
             </div>
-
             <h3
               style={{
                 color: "white",
@@ -970,7 +962,6 @@ const handleStartSession = async () => {
                 </button>
               ))}
             </div>
-
             <h3
               style={{
                 color: "white",
@@ -1000,7 +991,6 @@ const handleStartSession = async () => {
           </div>
         )}
       </div>
-
       {/* Start Button */}
       <button
         style={styles.startButton}
@@ -1034,7 +1024,6 @@ const handleStartSession = async () => {
             </p>
           </div>
         </div>
-
         <div style={{ marginBottom: "24px" }}>
           {practicePhases.map((phase, index) => (
             <div
@@ -1104,7 +1093,6 @@ const handleStartSession = async () => {
           ))}
         </div>
       </div>
-
       {/* AI Conversation */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
@@ -1121,7 +1109,6 @@ const handleStartSession = async () => {
             <p style={styles.subtitle}>Practice your pitch in real-time</p>
           </div>
         </div>
-
         <div
           style={{
             background: "rgba(0, 0, 0, 0.3)",
@@ -1162,7 +1149,6 @@ const handleStartSession = async () => {
               </div>
             </div>
           </div>
-
           <div
             style={{
               maxHeight: "300px",
@@ -1218,7 +1204,6 @@ const handleStartSession = async () => {
             )}
           </div>
         </div>
-
         <div
           style={{
             display: "flex",
@@ -1230,7 +1215,6 @@ const handleStartSession = async () => {
             onClick={() => {
               setIsSessionActive(false);
               setActiveTab("configure");
-
               if (websocketRef.current) {
                 websocketRef.current.close();
               }
@@ -1279,7 +1263,6 @@ const handleStartSession = async () => {
           </button>
         </div>
       </div>
-
       {/* Quick Tips */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
@@ -1296,7 +1279,6 @@ const handleStartSession = async () => {
             <p style={styles.subtitle}>Real-time guidance</p>
           </div>
         </div>
-
         <div
           style={{
             display: "flex",
@@ -1357,7 +1339,6 @@ const handleStartSession = async () => {
             <p style={styles.subtitle}>Your comprehensive training analytics</p>
           </div>
         </div>
-
         <div
           style={{
             display: "grid",
@@ -1453,7 +1434,6 @@ const handleStartSession = async () => {
             <div style={{ color: "#9ca3af", fontSize: "14px" }}>Day Streak</div>
           </div>
         </div>
-
         {/* Progress Chart */}
         <div
           style={{
@@ -1530,7 +1510,6 @@ const handleStartSession = async () => {
           </div>
         </div>
       </div>
-
       {/* Skill Analysis with Trends */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
@@ -1547,7 +1526,6 @@ const handleStartSession = async () => {
             <p style={styles.subtitle}>Detailed performance breakdown</p>
           </div>
         </div>
-
         <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           {realAnalytics.skillBreakdown.map((skill, index) => (
             <div
@@ -1644,7 +1622,6 @@ const handleStartSession = async () => {
           ))}
         </div>
       </div>
-
       {/* Persona Performance */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
@@ -1661,7 +1638,6 @@ const handleStartSession = async () => {
             <p style={styles.subtitle}>Performance by customer type</p>
           </div>
         </div>
-
         <div
           style={{
             display: "grid",
@@ -1744,7 +1720,6 @@ const handleStartSession = async () => {
           ))}
         </div>
       </div>
-
       {/* Product Performance */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
@@ -1761,7 +1736,6 @@ const handleStartSession = async () => {
             <p style={styles.subtitle}>Success rates by product type</p>
           </div>
         </div>
-
         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           {analyticsData.productPerformance.map((product, index) => (
             <div
@@ -1835,7 +1809,6 @@ const handleStartSession = async () => {
           ))}
         </div>
       </div>
-
       {/* Recent Sessions with Enhanced Details */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
@@ -1852,7 +1825,6 @@ const handleStartSession = async () => {
             <p style={styles.subtitle}>Comprehensive session breakdown</p>
           </div>
         </div>
-
         <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           {analyticsData.recentSessions.map((session, index) => (
             <div
@@ -1917,7 +1889,6 @@ const handleStartSession = async () => {
                   {session.score}%
                 </div>
               </div>
-
               <div
                 style={{
                   display: "grid",
@@ -1998,7 +1969,6 @@ const handleStartSession = async () => {
           ))}
         </div>
       </div>
-
       {/* Achievements */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
@@ -2015,7 +1985,6 @@ const handleStartSession = async () => {
             <p style={styles.subtitle}>Your training milestones</p>
           </div>
         </div>
-
         <div
           style={{
             display: "grid",
@@ -2368,17 +2337,14 @@ const handleStartSession = async () => {
             0%, 100% { opacity: 0.2; }
             50% { opacity: 0.4; }
           }
-
           button:hover {
             transform: translateY(-2px);
           }
         `}
       </style>
-
       {/* Animated Background */}
       <div style={styles.backgroundBlob1}></div>
       <div style={styles.backgroundBlob2}></div>
-
       {/* Header */}
       <div style={styles.header}>
         <div style={styles.headerTitle}>
@@ -2401,13 +2367,11 @@ const handleStartSession = async () => {
           </span>
         </div>
       </div>
-
       <div style={styles.content}>
         {activeTab === "configure" && renderConfigureTab()}
         {activeTab === "practice" && renderPracticeTab()}
         {activeTab === "analytics" && renderAnalyticsTab()}
       </div>
-
       {/* Bottom Navigation */}
       <div style={styles.bottomNav}>
         <button
