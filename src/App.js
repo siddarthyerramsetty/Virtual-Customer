@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import './index.css';
 import {
   User,
   CreditCard,
@@ -15,6 +16,7 @@ import {
   Target,
   Zap,
 } from "lucide-react";
+import FintechSalesTutorialHub from './FintechSalesTutorialHub'; // Import the new component
 
 const analyticsData = {
   totalSessions: 24,
@@ -180,12 +182,12 @@ const FintechTrainingApp = () => {
   const audioChunksRef = useRef([]);
   const [isConnected, setIsConnected] = useState(false);
   const [aiResponse, setAiResponse] = useState(
-    "Hello, I received a call about some financial products. To be honest, I'm quite busy and not really interested in another sales pitch. What makes your offering different?",
+    "Hello, I received a call about some financial products. To be honest, I'm quite busy and not really interested in another sales pitch. What makes your offering different?"
   );
   const [realAnalytics, setRealAnalytics] = useState(analyticsData);
   const [isLiveMode, setIsLiveMode] = useState(true);
   const [selectedVoice, setSelectedVoice] = useState("female");
-  const [selectedLanguage, setSelectedLanguage] = useState("en"); // Default language is English
+  const [selectedLanguage, setSelectedLanguage] = useState("en");
   const audioRef = useRef(null);
 
   const personas = [
@@ -316,7 +318,6 @@ const FintechTrainingApp = () => {
     { id: "pa", name: "Punjabi" },
   ];
 
-  // WebSocket connection setup
   const connectWebSocket = (sessionId) => {
     if (!sessionId) {
       console.error("Cannot connect WebSocket: sessionId is null");
@@ -327,50 +328,46 @@ const FintechTrainingApp = () => {
     console.log("Connecting to WebSocket:", wsUrl);
     websocketRef.current = new WebSocket(wsUrl);
 
-
     websocketRef.current.onopen = () => {
       console.log("WebSocket connected");
       setIsConnected(true);
     };
 
     websocketRef.current.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          console.log("WebSocket message received:", data);
+      try {
+        const data = JSON.parse(event.data);
+        console.log("WebSocket message received:", data);
 
-          if (data.type === "listening_started") {
-            console.log("Backend started listening");
-          } else if (data.type === "listening_stopped") {
-            console.log("Backend stopped listening");
-          } else if (data.type === "transcription") {
+        if (data.type === "listening_started") {
+          console.log("Backend started listening");
+        } else if (data.type === "listening_stopped") {
+          console.log("Backend stopped listening");
+        } else if (data.type === "transcription") {
+          setConversation((prev) => [
+            ...prev,
+            { role: "user", content: data.text, timestamp: new Date() },
+          ]);
+        } else if (data.type === "ai_response") {
+          if (data.transcript) {
             setConversation((prev) => [
               ...prev,
-              { role: "user", content: data.text, timestamp: new Date() }
+              { role: "user", content: data.transcript, timestamp: new Date() },
             ]);
-          } else if (data.type === "ai_response") {
-            // Add user message first if transcript exists
-            if (data.transcript) {
-              setConversation((prev) => [
-                ...prev,
-                { role: "user", content: data.transcript, timestamp: new Date() }
-              ]);
-            }
-
-            // Then add AI response
-            setConversation((prev) => [
-              ...prev,
-              { role: "assistant", content: data.text, timestamp: new Date() },
-            ]);
-
-            // Generate and play audio response
-            generateAudioResponse(data.text);
-          } else if (data.type === "error") {
-            console.error("WebSocket error:", data.message);
           }
-        } catch (error) {
-          console.error("Error parsing WebSocket message:", error);
+
+          setConversation((prev) => [
+            ...prev,
+            { role: "assistant", content: data.text, timestamp: new Date() },
+          ]);
+
+          generateAudioResponse(data.text);
+        } else if (data.type === "error") {
+          console.error("WebSocket error:", data.message);
         }
-      };
+      } catch (error) {
+        console.error("Error parsing WebSocket message:", error);
+      }
+    };
 
     websocketRef.current.onclose = () => {
       console.log("WebSocket disconnected");
@@ -382,86 +379,82 @@ const FintechTrainingApp = () => {
     };
   };
 
-const handleStartSession = async () => {
-  try {
+  const handleStartSession = async () => {
+    try {
+      const baseUrl =
+        "https://bfce-2409-408c-1ec9-75e9-e121-c068-bf1b-c95b.ngrok-free.app";
 
-    const baseUrl = "https://bfce-2409-408c-1ec9-75e9-e121-c068-bf1b-c95b.ngrok-free.app";
-
-    const payload = {
-      persona: selectedPersona || "young-professional",
-      product: selectedProduct || "credit-card",
-      difficulty: difficulty || "easy",
-      voiceSettings: {
-        gender: voiceGender || "female",
-        language: selectedLanguage || "en"
-      }
-    };
-
-    console.log("📡 Sending POST to:", `${baseUrl}/session`);
-    console.log("📦 Payload:", payload);
-
-    const response = await fetch(`${baseUrl}/session`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(payload)
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("❌ Backend error:", errorText);
-      throw new Error(`HTTP ${response.status}: ${errorText}`);
-    }
-
-    const data = await response.json();
-    console.log("✅ Session started:", data);
-
-    if (data.success) {
-      const newSessionId = data.sessionId;
-      setSessionId(newSessionId);
-      setConversation([
-        {
-          role: "assistant",
-          content: data.initialResponse,
-          timestamp: new Date(),
+      const payload = {
+        persona: selectedPersona || "young-professional",
+        product: selectedProduct || "credit-card",
+        difficulty: difficulty || "easy",
+        voiceSettings: {
+          gender: voiceGender || "female",
+          language: selectedLanguage || "en",
         },
-      ]);
-      setIsSessionActive(true);
-      setActiveTab("practice");
+      };
 
-      // Connect WebSocket after session is created
-      setTimeout(() => {
-        connectWebSocket(newSessionId);
-      }, 500); // Increased delay to ensure sessionId is set
+      console.log("📡 Sending POST to:", `${baseUrl}/session`);
+      console.log("📦 Payload:", payload);
 
-      // Generate and play initial audio
-      generateAudioResponse(data.initialResponse);
-    } else {
-      console.error("API returned success: false", data);
-      alert("Backend failed to start session.");
+      const response = await fetch(`${baseUrl}/session`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("❌ Backend error:", errorText);
+        throw new Error(`HTTP ${response.status}: ${errorText}`);
+      }
+
+      const data = await response.json();
+      console.log("✅ Session started:", data);
+
+      if (data.success) {
+        const newSessionId = data.sessionId;
+        setSessionId(newSessionId);
+        setConversation([
+          {
+            role: "assistant",
+            content: data.initialResponse,
+            timestamp: new Date(),
+          },
+        ]);
+        setIsSessionActive(true);
+        setActiveTab("practice");
+
+        setTimeout(() => {
+          connectWebSocket(newSessionId);
+        }, 500);
+
+        generateAudioResponse(data.initialResponse);
+      } else {
+        console.error("API returned success: false", data);
+        alert("Backend failed to start session.");
+      }
+    } catch (error) {
+      console.error("Failed to start session:", error.message);
+      alert("Failed to start session. Check backend or network.");
     }
-  } catch (error) {
-    console.error("Failed to start session:", error.message);
-    alert("Failed to start session. Check backend or network.");
-  }
-};
+  };
 
-
-  // Initialize media recorder
   const initializeMediaRecorder = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
           noiseSuppression: true,
-          sampleRate: 44100
-        }
+          sampleRate: 44100,
+        },
       });
 
       mediaRecorderRef.current = new MediaRecorder(stream, {
-          mimeType: 'audio/webm;codecs=opus'
-        });
+        mimeType: "audio/webm;codecs=opus",
+      });
       streamRef.current = stream;
 
       mediaRecorderRef.current.ondataavailable = (event) => {
@@ -470,14 +463,14 @@ const handleStartSession = async () => {
         }
       };
 
-      // Handle when recording stops
       mediaRecorderRef.current.onstop = () => {
         console.log("MediaRecorder stopped, processing audio...");
         if (audioChunksRef.current.length > 0) {
-          const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+          const audioBlob = new Blob(audioChunksRef.current, {
+            type: "audio/webm",
+          });
           console.log("Audio blob created, size:", audioBlob.size);
           processAudioBlob(audioBlob);
-          // Clear chunks for next recording
           audioChunksRef.current = [];
         }
       };
@@ -486,34 +479,34 @@ const handleStartSession = async () => {
     } catch (error) {
       console.error("Failed to initialize media recorder:", error);
       alert(
-        "Microphone access is required for voice training. Please allow microphone access and try again.",
+        "Microphone access is required for voice training. Please allow microphone access and try again."
       );
     }
   };
 
-  // Process audio blob and send to WebSocket
   const processAudioBlob = async (audioBlob) => {
-    if (!websocketRef.current || websocketRef.current.readyState !== WebSocket.OPEN) {
+    if (
+      !websocketRef.current ||
+      websocketRef.current.readyState !== WebSocket.OPEN
+    ) {
       console.error("WebSocket not connected");
       return;
     }
 
     console.log("Processing audio blob, size:", audioBlob.size);
 
-    // Convert audio blob to base64
     const reader = new FileReader();
     reader.readAsDataURL(audioBlob);
     reader.onloadend = async () => {
-      const base64data = reader.result.split(',')[1];
+      const base64data = reader.result.split(",")[1];
 
-      // Send audio data to WebSocket for processing
       try {
         websocketRef.current.send(
           JSON.stringify({
             type: "audio_chunk",
             audio: base64data,
             sessionId: sessionId,
-          }),
+          })
         );
       } catch (error) {
         console.error("Error sending WebSocket message:", error);
@@ -527,7 +520,6 @@ const handleStartSession = async () => {
     console.log("MediaRecorder state:", mediaRecorderRef.current?.state);
 
     if (!isRecording) {
-      // Starting recording
       let currentRecorder = mediaRecorderRef.current;
 
       if (!currentRecorder || currentRecorder.state === "inactive") {
@@ -538,17 +530,18 @@ const handleStartSession = async () => {
 
       setIsRecording(true);
 
-      // Stop any ongoing audio
       stopAudio();
 
-      // Start WebSocket listening
-      if (websocketRef.current && websocketRef.current.readyState === WebSocket.OPEN) {
+      if (
+        websocketRef.current &&
+        websocketRef.current.readyState === WebSocket.OPEN
+      ) {
         console.log("Sending start_listening to WebSocket");
         websocketRef.current.send(
           JSON.stringify({
             type: "start_listening",
             sessionId: sessionId,
-          }),
+          })
         );
       } else {
         console.log("WebSocket not ready for start_listening");
@@ -556,26 +549,25 @@ const handleStartSession = async () => {
 
       if (currentRecorder && currentRecorder.state === "inactive") {
         console.log("Starting recording...");
-        // Clear any previous chunks
         audioChunksRef.current = [];
-        currentRecorder.start(1000); // Collect data every second
+        currentRecorder.start(1000);
       }
     } else {
-      // Stopping recording
       console.log("Stopping recording...");
       setIsRecording(false);
 
-      // Stop any ongoing audio
       stopAudio();
 
-      // Stop WebSocket listening
-      if (websocketRef.current && websocketRef.current.readyState === WebSocket.OPEN) {
+      if (
+        websocketRef.current &&
+        websocketRef.current.readyState === WebSocket.OPEN
+      ) {
         console.log("Sending stop_listening to WebSocket");
         websocketRef.current.send(
           JSON.stringify({
             type: "stop_listening",
             sessionId: sessionId,
-          }),
+          })
         );
       }
 
@@ -584,9 +576,8 @@ const handleStartSession = async () => {
         mediaRecorderRef.current.stop();
       }
 
-      // Stop all tracks to free up the microphone
       if (streamRef.current) {
-        streamRef.current.getTracks().forEach(track => track.stop());
+        streamRef.current.getTracks().forEach((track) => track.stop());
         streamRef.current = null;
       }
     }
@@ -599,10 +590,10 @@ const handleStartSession = async () => {
     }
   };
 
-  // Generate audio response using ElevenLabs
   const generateAudioResponse = async (text) => {
     try {
-      const baseUrl = "https://bfce-2409-408c-1ec9-75e9-e121-c068-bf1b-c95b.ngrok-free.app";
+      const baseUrl =
+        "https://bfce-2409-408c-1ec9-75e9-e121-c068-bf1b-c95b.ngrok-free.app";
 
       const response = await fetch(`${baseUrl}/generate-audio`, {
         method: "POST",
@@ -628,7 +619,7 @@ const handleStartSession = async () => {
 
   const playAudio = (base64Audio) => {
     try {
-      stopAudio(); // Stop any ongoing audio
+      stopAudio();
       const audio = new Audio(`data:audio/mpeg;base64,${base64Audio}`);
       audioRef.current = audio;
       audio.play().catch((error) => {
@@ -649,7 +640,6 @@ const handleStartSession = async () => {
 
   const renderConfigureTab = () => (
     <>
-      {/* Customer Persona Card */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
           <div
@@ -716,7 +706,6 @@ const handleStartSession = async () => {
           );
         })}
       </div>
-      {/* Product Selection Card */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
           <div
@@ -755,9 +744,7 @@ const handleStartSession = async () => {
                   marginBottom: isSelected ? "12px" : 0,
                 }}
               >
-                <div
-                  style={{ ...styles.personaIcon, background: product.color }}
-                >
+                <div style={{ ...styles.personaIcon, background: product.color }}>
                   <IconComponent size={28} color="white" />
                 </div>
                 <div style={{ flex: 1, textAlign: "left" }}>
@@ -816,7 +803,6 @@ const handleStartSession = async () => {
           );
         })}
       </div>
-      {/* Difficulty Level */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
           <div
@@ -842,9 +828,7 @@ const handleStartSession = async () => {
                 ...(difficulty === level.id ? styles.selectedButton : {}),
               }}
             >
-              <div
-                style={{ ...styles.difficultyDot, background: level.color }}
-              ></div>
+              <div style={{ ...styles.difficultyDot, background: level.color }}></div>
               <div
                 style={{
                   fontSize: "14px",
@@ -861,7 +845,6 @@ const handleStartSession = async () => {
           ))}
         </div>
       </div>
-      {/* Voice Settings */}
       <div style={styles.card}>
         <div style={styles.voiceToggle}>
           <div style={styles.cardHeader}>
@@ -892,9 +875,7 @@ const handleStartSession = async () => {
             <div
               style={{
                 ...styles.toggleHandle,
-                transform: isVoiceEnabled
-                  ? "translateX(32px)"
-                  : "translateX(0)",
+                transform: isVoiceEnabled ? "translateX(32px)" : "translateX(0)",
               }}
             ></div>
           </div>
@@ -991,11 +972,7 @@ const handleStartSession = async () => {
           </div>
         )}
       </div>
-      {/* Start Button */}
-      <button
-        style={styles.startButton}
-        onClick={handleStartSession}
-      >
+      <button style={styles.startButton} onClick={handleStartSession}>
         <Play size={32} color="white" />
         <span>Start AI Training Session</span>
         <Sparkles size={24} color="white" />
@@ -1005,7 +982,6 @@ const handleStartSession = async () => {
 
   const renderPracticeTab = () => (
     <>
-      {/* Training Progress */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
           <div
@@ -1039,8 +1015,8 @@ const handleStartSession = async () => {
                   phase.status === "current"
                     ? "rgba(34, 197, 94, 0.2)"
                     : phase.status === "completed"
-                      ? "rgba(255, 255, 255, 0.1)"
-                      : "rgba(255, 255, 255, 0.05)",
+                    ? "rgba(255, 255, 255, 0.1)"
+                    : "rgba(255, 255, 255, 0.05)",
                 border:
                   phase.status === "current"
                     ? "2px solid #22c55e"
@@ -1056,8 +1032,8 @@ const handleStartSession = async () => {
                     phase.status === "completed"
                       ? "#22c55e"
                       : phase.status === "current"
-                        ? "#3b82f6"
-                        : "#6b7280",
+                      ? "#3b82f6"
+                      : "#6b7280",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -1081,19 +1057,21 @@ const handleStartSession = async () => {
                 </div>
                 <div
                   style={{
-                    color: phase.status === "current" ? "#4ade80" : "#9ca3af",
+                    color:
+                      phase.status === "current" ? "#4ade80" : "#9ca3af",
                     fontSize: "14px",
                     textTransform: "capitalize",
                   }}
                 >
-                  {phase.status === "current" ? "In Progress" : phase.status}
+                  {phase.status === "current"
+                    ? "In Progress"
+                    : phase.status}
                 </div>
-                              </div>
+              </div>
             </div>
           ))}
         </div>
       </div>
-      {/* AI Conversation */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
           <div
@@ -1185,7 +1163,8 @@ const handleStartSession = async () => {
                     color: "white",
                     fontSize: "16px",
                     lineHeight: "1.5",
-                    alignSelf: msg.role === "user" ? "flex-end" : "flex-start",
+                    alignSelf:
+                      msg.role === "user" ? "flex-end" : "flex-start",
                     maxWidth: "80%",
                   }}
                 >
@@ -1263,7 +1242,6 @@ const handleStartSession = async () => {
           </button>
         </div>
       </div>
-      {/* Quick Tips */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
           <div
@@ -1321,9 +1299,10 @@ const handleStartSession = async () => {
     </>
   );
 
+  const renderVideoTutorialsTab = () => <FintechSalesTutorialHub />;
+
   const renderAnalyticsTab = () => (
     <>
-      {/* Performance Overview */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
           <div
@@ -1434,7 +1413,6 @@ const handleStartSession = async () => {
             <div style={{ color: "#9ca3af", fontSize: "14px" }}>Day Streak</div>
           </div>
         </div>
-        {/* Progress Chart */}
         <div
           style={{
             background: "rgba(255, 255, 255, 0.05)",
@@ -1510,7 +1488,6 @@ const handleStartSession = async () => {
           </div>
         </div>
       </div>
-      {/* Skill Analysis with Trends */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
           <div
@@ -1565,7 +1542,8 @@ const handleStartSession = async () => {
                         skill.trend === "up"
                           ? "rgba(34, 197, 94, 0.2)"
                           : "rgba(239, 68, 68, 0.2)",
-                      color: skill.trend === "up" ? "#22c55e" : "#ef4444",
+                      color:
+                        skill.trend === "up" ? "#22c55e" : "#ef4444",
                       fontSize: "12px",
                       fontWeight: "600",
                     }}
@@ -1599,8 +1577,8 @@ const handleStartSession = async () => {
                         skill.score >= 80
                           ? "linear-gradient(90deg, #22c55e, #059669)"
                           : skill.score >= 60
-                            ? "linear-gradient(90deg, #eab308, #ca8a04)"
-                            : "linear-gradient(90deg, #ef4444, #dc2626)",
+                          ? "linear-gradient(90deg, #eab308, #ca8a04)"
+                          : "linear-gradient(90deg, #ef4444, #dc2626)",
                       transition: "width 0.5s ease",
                     }}
                   ></div>
@@ -1622,7 +1600,6 @@ const handleStartSession = async () => {
           ))}
         </div>
       </div>
-      {/* Persona Performance */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
           <div
@@ -1681,8 +1658,8 @@ const handleStartSession = async () => {
                       persona.avgScore >= 80
                         ? "#22c55e"
                         : persona.avgScore >= 60
-                          ? "#eab308"
-                          : "#ef4444",
+                        ? "#eab308"
+                        : "#ef4444",
                     fontWeight: "bold",
                     fontSize: "14px",
                   }}
@@ -1720,7 +1697,6 @@ const handleStartSession = async () => {
           ))}
         </div>
       </div>
-      {/* Product Performance */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
           <div
@@ -1809,7 +1785,6 @@ const handleStartSession = async () => {
           ))}
         </div>
       </div>
-      {/* Recent Sessions with Enhanced Details */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
           <div
@@ -1875,14 +1850,14 @@ const handleStartSession = async () => {
                       session.score >= 80
                         ? "rgba(34, 197, 94, 0.2)"
                         : session.score >= 60
-                          ? "rgba(234, 179, 8, 0.2)"
-                          : "rgba(239, 68, 68, 0.2)",
+                        ? "rgba(234, 179, 8, 0.2)"
+                        : "rgba(239, 68, 68, 0.2)",
                     color:
                       session.score >= 80
                         ? "#22c55e"
                         : session.score >= 60
-                          ? "#eab308"
-                          : "#ef4444",
+                        ? "#eab308"
+                        : "#ef4444",
                     fontWeight: "bold",
                   }}
                 >
@@ -1952,8 +1927,8 @@ const handleStartSession = async () => {
                         session.closingRate >= 70
                           ? "#22c55e"
                           : session.closingRate >= 50
-                            ? "#eab308"
-                            : "#ef4444",
+                          ? "#eab308"
+                          : "#ef4444",
                       fontWeight: "bold",
                       fontSize: "14px",
                     }}
@@ -1969,7 +1944,6 @@ const handleStartSession = async () => {
           ))}
         </div>
       </div>
-      {/* Achievements */}
       <div style={styles.card}>
         <div style={styles.cardHeader}>
           <div
@@ -2342,10 +2316,8 @@ const handleStartSession = async () => {
           }
         `}
       </style>
-      {/* Animated Background */}
       <div style={styles.backgroundBlob1}></div>
       <div style={styles.backgroundBlob2}></div>
-      {/* Header */}
       <div style={styles.header}>
         <div style={styles.headerTitle}>
           <div style={styles.iconContainer}>
@@ -2353,9 +2325,7 @@ const handleStartSession = async () => {
           </div>
           <div>
             <h1 style={styles.title}>AI Sales Trainer</h1>
-            <p style={styles.subtitle}>
-              Master your pitch with virtual customers
-            </p>
+            <p style={styles.subtitle}>Master your pitch with virtual customers</p>
           </div>
         </div>
         <div style={styles.statusIndicator}>
@@ -2370,9 +2340,9 @@ const handleStartSession = async () => {
       <div style={styles.content}>
         {activeTab === "configure" && renderConfigureTab()}
         {activeTab === "practice" && renderPracticeTab()}
+        {activeTab === "videoTutorials" && renderVideoTutorialsTab()}
         {activeTab === "analytics" && renderAnalyticsTab()}
       </div>
-      {/* Bottom Navigation */}
       <div style={styles.bottomNav}>
         <button
           onClick={() => setActiveTab("configure")}
@@ -2400,11 +2370,30 @@ const handleStartSession = async () => {
                 ? "rgba(255, 255, 255, 0.2)"
                 : "transparent",
             color:
-              activeTab === "practice" ? "#60a5fa" : "rgba(255, 255, 255, 0.6)",
+              activeTab === "practice"
+                ? "#60a5fa"
+                : "rgba(255, 255, 255, 0.6)",
           }}
         >
           <Play size={24} />
           <span>Practice</span>
+        </button>
+        <button
+          onClick={() => setActiveTab("videoTutorials")}
+          style={{
+            ...styles.navButton,
+            background:
+              activeTab === "videoTutorials"
+                ? "rgba(255, 255, 255, 0.2)"
+                : "transparent",
+            color:
+              activeTab === "videoTutorials"
+                ? "#60a5fa"
+                : "rgba(255, 255, 255, 0.6)",
+          }}
+        >
+          <Zap size={24} />
+          <span>Video Tutorials</span>
         </button>
         <button
           onClick={() => setActiveTab("analytics")}
