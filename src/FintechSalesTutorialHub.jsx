@@ -6,7 +6,7 @@ const fetchVideoSummary = async (videoUrl, selectedLanguage, setLoading, setSumm
   try {
     setLoading(true);
 
-    const response = await fetch("http://localhost:8000/summarize/", {
+    const response = await fetch("https://omprakash8639-youtubevideo-summarizer.hf.space/summarize/", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
