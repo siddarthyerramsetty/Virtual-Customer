@@ -16,7 +16,7 @@ import {
   Target,
   Zap,
 } from "lucide-react";
-import FintechSalesTutorialHub from './FintechSalesTutorialHub'; // Import the new component
+import FintechSalesTutorialHub from './FintechSalesTutorialHub'; 
 
 const analyticsData = {
   totalSessions: 24,
