@@ -1,81 +1,94 @@
----
-title: Virtual Customer
-emoji: 🐠
-colorFrom: indigo
-colorTo: red
-sdk: static
-pinned: false
-app_build_command: npm run build
-app_file: build/index.html
+# 🧠 AI-Powered Multilingual Sales Training Platform
+
+A next-gen training system for sales agents that combines multilingual video content, AI-generated summaries, and an interactive virtual customer to provide hands-on sales practice and personalized performance feedback.
+
 ---
 
-# Getting Started with Create React App
+## 🚀 Features
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+### 🎥 Multilingual Video Learning
+- Access curated sales training videos
+- Watch in **multiple Indian languages**
+- AI-generated **video summaries** in regional languages for time-efficient learning
 
-## Available Scripts
+### 🤖 AI Virtual Customer Simulation
+- Practice live sales conversations with a configurable AI customer
+- Customize:
+  - **Persona** (e.g., Retiree, Young Professional)
+  - **Product** (e.g., Credit Card, Home Loan)
+  - **Difficulty level** (Easy / Medium / Hard)
+  - **Voice tone and gender**
+  - **Language** (English, Hindi, Tamil, etc.)
 
-In the project directory, you can run:
+### 📊 Real-Time Performance Analysis
+- Conversation-based AI feedback
+- Skill scoring (e.g., Objection Handling, Closing)
+- Visual analytics dashboard with achievements, trends, and improvement stats
 
-### `npm start`
+---
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## 🧰 Tech Stack
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### Frontend
+- **React.js** – UI development
+- **Lucide-react** – Icon library
+- **react-youtube** – YouTube video embedding
+- **WebSocket API** – Real-time conversation streaming
+- **CSS** – Custom styling and layouts
 
-### `npm test`
+### Backend (FastAPI)
+- **FastAPI** – Python web framework
+- **Uvicorn** – ASGI server
+- **WebSockets** – Bi-directional voice communication
+- **YouTube Transcript API** – Transcript extraction
+- **Google Gemini API** – AI-generated multilingual summaries
+- **Groq (LLaMA 3)** – AI customer dialog generation
+- **ElevenLabs API** – Multilingual Text-to-Speech
+- **Pydantic** – Data modeling and validation
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+---
+## 📽 Demo Video
 
-### `npm run build`
+[![Watch Demo](https://img.youtube.com/vi/F62kqaaN5Yo/0.jpg)](https://drive.google.com/file/d/1XYiViPNduNUANzVcw3f_PMVDB8J6GxWK/view)
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Click the image above to watch the full demo on Google Drive.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+---
+## 🚀 Live Demo (Hugging Face)
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+👉 Try the app live on [Hugging Face Spaces](https://huggingface.co/spaces/omprakash8639/Virtual_Customer)
 
-### `npm run eject`
+Experience the virtual customer simulation in your browser — no setup needed!
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+---
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## 🧪 How It Works
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+1. **Choose a training video** and select your preferred language
+2. View a **summary or full video**
+3. Start a **live AI training session** with a virtual customer
+4. Converse using voice — AI responds in real-time
+5. Get **analytics, coaching tips**, and **skill insights**
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+---
 
-## Learn More
+## 🛠️ Getting Started (Dev Setup)
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### Prerequisites
+- Node.js and npm
+- Python 3.8+
+- API keys for:
+  - Google Gemini
+  - ElevenLabs
+  - Groq (LLaMA3)
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### Frontend
 
-### Code Splitting
+```bash
+cd frontend
+npm install
+npm start
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+cd backend
+pip install -r requirements.txt
+uvicorn app:app --reload
